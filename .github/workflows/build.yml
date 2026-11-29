@@ -39,6 +39,13 @@ jobs:
       # not on a current unstable, and the fix it implies -- downgrading
       # Standards-Version to match an outdated checker -- would be backwards.
       #
+      # recommended-field is suppressed for the same reason: debian/control
+      # has no Priority, because dpkg >= 1.22.13 defaults it to optional and
+      # current lintian calls the field redundant. The runner's lintian 2.117
+      # predates that and warns on its absence. The field was kept for a while
+      # to placate it, and a sponsor review (#1143266) rightly asked for it to
+      # go: the package is for Debian, not for the runner's checker.
+      #
       # orig-tarball-missing-upstream-signature is suppressed because it is
       # structurally unavoidable here and nowhere else. Since
       # debian/upstream/signing-key.asc exists, lintian wants an .asc beside
@@ -56,6 +63,7 @@ jobs:
           lintian --version
           lintian --profile debian --pedantic --fail-on error,warning \
             --suppress-tags newer-standards-version \
+            --suppress-tags recommended-field \
             --suppress-tags orig-tarball-missing-upstream-signature \
             "$RUNNER_TEMP"/hadith-build/hadith_*_amd64.changes
 
@@ -181,6 +189,7 @@ jobs:
           cd "$w/hadith-$up" && dpkg-buildpackage -us -uc
           lintian --profile debian --pedantic --fail-on error,warning \
             --suppress-tags newer-standards-version \
+            --suppress-tags recommended-field \
             ../hadith_"$ver"_*.changes
 
       # uscan is the point of debian/watch, so run the real thing rather than
